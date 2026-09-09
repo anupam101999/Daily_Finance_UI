@@ -13,6 +13,7 @@ import {
   updateAdminDatabaseRow,
   updateAdminQuoteAsset,
   updateAdminSettings,
+  getCurrentUserId
 } from "../services/financeStore";
 
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -78,10 +79,11 @@ function AdminQuoteSync() {
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState(null);
-  async function load() {
+   async function load() {
     setLoading(true);
     try {
-      const data = await getAdminQuoteAssets();
+      const userId = getCurrentUserId();
+      const data = await getAdminQuoteAssets(userId);
       setAssets(data.assets || []);
       setMessage("");
     } catch (error) {
