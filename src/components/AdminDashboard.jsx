@@ -395,7 +395,7 @@ function LogCard({ log, batch }) {
     </div>
   </article>;
 }
-function dateTime(value) { return value ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : ""; }
+function dateTime(value) { return value ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value)) : ""; }
 function duration(value) { const ms = Number(value); if (!Number.isFinite(ms) || ms < 0) return ""; return ms >= 1000 ? `${(ms / 1000).toFixed(ms >= 10000 ? 1 : 2)} sec` : `${ms} ms`; }
 function friendlyText(value) { return String(value || "").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 function humanEvent(value) { const known = { "api.request": "API request", "api.exception": "Request failed", "finance.quote_sync_partial": "Some market quotes failed", "batch.partial_failure": "Batch completed with warnings", "batch.failed": "Batch run failed", "finance-quotes": "Finance quote refresh", "portfolio-snapshot-daily": "Daily portfolio snapshot", "portfolio-snapshot-weekly": "Weekly portfolio snapshot", "portfolio-snapshot-monthly": "Monthly portfolio snapshot", "portfolio-snapshot-fiscal-year": "Fiscal-year portfolio snapshot" }; return known[value] || friendlyText(value).replaceAll(".", " "); }

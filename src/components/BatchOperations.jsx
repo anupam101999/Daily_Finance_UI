@@ -44,10 +44,13 @@ function BatchCard({ batch, busy, onRun, onSave }) {
   </article>;
 }
 
-function dateTime(value) { return value ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "Never"; }
+function dateTime(value) { return value ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value)) : "Never"; }
 function scheduleLabel(expression) {
   const [minute, hour, day, month, weekday] = String(expression || "").split(/\s+/);
-  const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(new Date(2000, 0, 1, Number(hour) || 0, Number(minute) || 0));
+  const hour24 = Number(hour) || 0;
+  const minuteNumber = Number(minute) || 0;
+  const hour12 = hour24 % 12 || 12;
+  const time = `${hour12}:${String(minuteNumber).padStart(2, "0")} ${hour24 < 12 ? "AM" : "PM"} IST`;
   if (day === "1" && month === "4") return `Every 1 April at ${time}`;
   if (day === "1") return `First day monthly at ${time}`;
   if (weekday === "1") return `Every Monday at ${time}`;
