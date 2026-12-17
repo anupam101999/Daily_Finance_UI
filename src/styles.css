@@ -1408,6 +1408,56 @@ button.kpi:hover {
   min-width: 0;
 }
 
+.instrument-autocomplete {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.instrument-autocomplete > input {
+  width: 100%;
+}
+
+.instrument-search-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% - 21px);
+  left: 0;
+  right: 0;
+  max-height: 250px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel, #fff);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+
+.instrument-search-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.instrument-search-option:last-child { border-bottom: 0; }
+.instrument-search-option:hover { background: var(--panel-soft); }
+.instrument-search-option > span { display: grid; min-width: 0; gap: 3px; }
+.instrument-search-option b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.instrument-search-option small,
+.instrument-search-status,
+.instrument-manual-hint { color: var(--muted); font-size: 0.72rem; }
+.instrument-search-option em { flex: 0 0 auto; color: var(--brand); font-size: 0.66rem; font-style: normal; font-weight: 850; text-transform: uppercase; }
+.instrument-search-status { padding: 12px; }
+
 .full-field {
   grid-column: 1 / -1;
 }

@@ -342,6 +342,13 @@ export function getHeldStockOptions() {
   }));
 }
 
+export function searchFinanceInstruments(query) {
+  const params = new URLSearchParams({ q: query });
+  return authorizedRequest(`/api/finance/instruments/search?${params.toString()}`).then((payload) => ({
+    instruments: payload.instruments || [],
+  }));
+}
+
 export function addHolding(holding) {
   return authorizedRequest("/api/finance/holdings", {
     method: "POST",

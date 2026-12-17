@@ -1,10 +1,90 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Banknote, Plus } from "lucide-react";
+import { searchFinanceInstruments } from "../services/financeStore";
 
 export function AssetForm({ form, setForm, onSubmit, busy, editing, onCancel, exchangeOptions }) {
+  const [suggestions, setSuggestions] = useState([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+
+  useEffect(() => {
+    const query = String(form.stockName || "").trim();
+    if (query.length < 2) {
+      setSuggestions([]);
+      setSearching(false);
+      setSearchError("");
+      return undefined;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      setSearchError("");
+      try {
+        const result = await searchFinanceInstruments(query);
+        if (!cancelled) setSuggestions(result.instruments);
+      } catch (error) {
+        if (!cancelled) {
+          setSuggestions([]);
+          setSearchError(error.message || "Instrument search is unavailable.");
+        }
+      } finally {
+        if (!cancelled) setSearching(false);
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [form.stockName]);
+
+  function chooseInstrument(instrument) {
+    setForm({ ...form, stockName: instrument.name, symbol: instrument.symbol, exchange: instrument.exchange });
+    setSuggestionsOpen(false);
+    setSuggestions([]);
+    setSearchError("");
+  }
+
   return (
     <form className="asset-form" onSubmit={onSubmit}>
-      <input value={form.stockName} onChange={(event) => setForm({ ...form, stockName: event.target.value })} placeholder="Investment name" required />
+      <div className="instrument-autocomplete full-field">
+        <input
+          value={form.stockName}
+          onChange={(event) => { setForm({ ...form, stockName: event.target.value }); setSuggestionsOpen(true); }}
+          onFocus={() => setSuggestionsOpen(true)}
+          onBlur={() => setTimeout(() => setSuggestionsOpen(false), 120)}
+          placeholder="Company / investment name"
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={suggestionsOpen && suggestions.length > 0}
+          aria-controls="investment-instrument-options"
+          required
+        />
+        {suggestionsOpen && (searching || searchError || suggestions.length > 0) ? (
+          <div className="instrument-search-menu" id="investment-instrument-options" role="listbox">
+            {searching ? <div className="instrument-search-status">Searching instruments…</div> : null}
+            {!searching && searchError ? <div className="instrument-search-status">Search unavailable. You can enter the symbol and exchange manually.</div> : null}
+            {!searching && !searchError && suggestions.length === 0 ? <div className="instrument-search-status">No matching stocks. Enter the symbol and exchange manually.</div> : null}
+            {suggestions.map((instrument) => (
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                className="instrument-search-option"
+                key={`${instrument.symbol}:${instrument.exchange}`}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => chooseInstrument(instrument)}
+              >
+                <span><b>{instrument.name}</b><small>{instrument.symbol} · {instrument.exchange}</small></span>
+                <em>{instrument.type === "MUTUALFUND" ? "Fund" : instrument.type === "ETF" ? "ETF" : "Stock"}</em>
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <small className="instrument-manual-hint">Choose a match to fill its symbol and exchange, or enter them manually.</small>
+      </div>
       <input type="date" value={form.purchaseDate} onChange={(event) => setForm({ ...form, purchaseDate: event.target.value })} required />
       <input value={form.symbol} onChange={(event) => setForm({ ...form, symbol: event.target.value.toUpperCase() })} placeholder="Symbol" required />
       <select value={form.exchange} onChange={(event) => setForm({ ...form, exchange: event.target.value })} required>
@@ -40,15 +120,23 @@ export function SaleForm({ form, setForm, onSubmit, onCancel, busy, maxQuantity 
 }
 
 export function DividendForm({ form, setForm, assets, onSubmit, onCancel, busy }) {
+  const [assetSearch, setAssetSearch] = useState("");
   if (!assets.length) {
     return <div className="empty">No open holdings available for dividend entry.<div className="button-row empty-actions"><button type="button" className="ghost" onClick={onCancel}>Close</button></div></div>;
   }
+  const filteredAssets = assets.filter((asset) => `${asset.name} ${asset.symbol} ${asset.exchange}`.toLowerCase().includes(assetSearch.trim().toLowerCase()));
+  const selectedAsset = assets.find((asset) => asset.id === form.assetId);
+  const visibleAssets = selectedAsset && !filteredAssets.some((asset) => asset.id === selectedAsset.id)
+    ? [selectedAsset, ...filteredAssets]
+    : filteredAssets;
   return (
     <form className="asset-form" onSubmit={onSubmit}>
+      <input value={assetSearch} onChange={(event) => setAssetSearch(event.target.value)} placeholder="Search your held stocks" autoComplete="off" />
       <select value={form.assetId} onChange={(event) => setForm({ ...form, assetId: event.target.value })} required>
         <option value="" disabled>Select held stock</option>
-        {assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name} ({asset.symbol}:{asset.exchange}) - Qty {formatNumber(asset.quantity)}</option>)}
+        {visibleAssets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name} ({asset.symbol}:{asset.exchange}) - Qty {formatNumber(asset.quantity)}</option>)}
       </select>
+      {assetSearch && !filteredAssets.length ? <small className="instrument-manual-hint">No held investment matches “{assetSearch}”. Add it as an investment first.</small> : null}
       <input type="date" value={form.dividendDate} onChange={(event) => setForm({ ...form, dividendDate: event.target.value })} required />
       <input value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="Dividend amount received" type="number" min="0" step="0.000001" required />
       <textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} placeholder="Notes" />
