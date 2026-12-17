@@ -569,7 +569,7 @@ export default function App() {
             </span>
           </div>
           <nav>
-            {/* <button className="ghost" onClick={syncMarketData} disabled={busy}><RefreshCw size={16} /> Sync</button> */}
+            <button className="ghost" onClick={syncMarketData} disabled={busy}><RefreshCw size={16} /> Sync</button>
             <button className="danger" onClick={logout}><LogOut size={16} /> Logout</button>
           </nav>
         </header>
@@ -652,7 +652,7 @@ export default function App() {
           </span>
         </div>
         <nav>
-          {/* <button className="ghost" onClick={syncMarketData} disabled={busy}><RefreshCw size={16} /> Sync</button> */}
+          <button className="ghost" onClick={syncMarketData} disabled={busy}><RefreshCw size={16} /> Sync</button>
           <button className="danger" onClick={logout}><LogOut size={16} /> Logout</button>
         </nav>
       </header>
